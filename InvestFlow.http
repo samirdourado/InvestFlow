@@ -1,0 +1,5 @@
+@InvestFlow_HostAddress = http://localhost:5118
+
+GET {{InvestFlow_HostAddress}}/assets/
+GET {{InvestFlow_HostAddress}}/assets/mxrf11
+###
