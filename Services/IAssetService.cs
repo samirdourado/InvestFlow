@@ -4,6 +4,6 @@ namespace InvestFlow.Services;
 
 public interface IAssetService
 {
-    List<Asset> GetAll();
-    Asset? FindByTicker(string ticker);    
+    Task<List<Asset>> GetAllAsync();
+    Task<Asset?> FindByTickerAsync(string ticker);
 }

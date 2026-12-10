@@ -11,13 +11,16 @@ public class AssetsController : ControllerBase
 
     public AssetsController(IAssetService service) => _service = service;
 
+       // GET /assets
     [HttpGet]
-    public ActionResult<List<Asset>> GetAll() => Ok(_service.GetAll());
+    public async Task<ActionResult<List<Asset>>> GetAll() =>
+        Ok(await _service.GetAllAsync());
 
+    // GET /assets/MXRF11
     [HttpGet("{ticker}")]
-    public ActionResult<Asset> GetByTicker(string ticker)
+    public async Task<ActionResult<Asset>> GetByTicker(string ticker)
     {
-        var asset = _service.FindByTicker(ticker);
+        var asset = await _service.FindByTickerAsync(ticker);
         if (asset is null) return NotFound();
         return Ok(asset);
     }
