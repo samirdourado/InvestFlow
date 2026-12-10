@@ -1,21 +1,27 @@
+using InvestFlow.Data;
 using InvestFlow.Models;
+using Microsoft.EntityFrameworkCore;
 
 namespace InvestFlow.Services;
 
 public class AssetService : IAssetService
 {
-    private static readonly List<Asset> _assets =
-    [
-        new("MXRF11", "Maxi Renda FII", "REIT", 9.85m),
-        new("HGLG11", "CSHG Logística FII", "REIT", 158.40m),
-        new("PETR4", "Petrobras PN", "Stock", 37.20m),
-        new("ITSA4", "Itausa PN", "Stock", 10.95m),
-    ];
+    private readonly AppDbContext _context;
 
-    public List<Asset> GetAll() => _assets;
+    // O DbContext também chega por injeção de dependência
+    public AssetService(AppDbContext context) => _context = context;
 
-    public Asset? FindByTicker(string ticker) =>    
-        _assets.FirstOrDefault(a =>
-            string.Equals(a.Ticker, ticker, StringComparison.OrdinalIgnoreCase));
-    
+    public Task<List<Asset>> GetAllAsync() =>
+        _context.Assets
+            .AsNoTracking()
+            .OrderBy(a => a.Ticker)
+            .ToListAsync();
+
+    public Task<Asset?> FindByTickerAsync(string ticker)
+    {
+        var normalized = ticker.Trim().ToUpperInvariant();
+        return _context.Assets
+            .AsNoTracking()
+            .FirstOrDefaultAsync(a => a.Ticker == normalized);
+    }
 }
