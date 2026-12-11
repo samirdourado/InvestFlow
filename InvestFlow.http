@@ -3,3 +3,36 @@
 GET {{InvestFlow_HostAddress}}/assets/
 GET {{InvestFlow_HostAddress}}/assets/mxrf11
 ###
+
+### Criar ordem de compra
+POST {{InvestFlow_HostAddress}}/orders
+Content-Type: application/json
+
+{
+  "ticker": "mxrf11",
+  "side": "Buy",
+  "quantity": 100
+}
+
+### Ativo inexistente → 400
+POST {{InvestFlow_HostAddress}}/orders
+Content-Type: application/json
+
+{
+  "ticker": "XPTO3",
+  "side": "Buy",
+  "quantity": 10
+}
+
+### Quantidade inválida → 400 automático
+POST {{InvestFlow_HostAddress}}/orders
+Content-Type: application/json
+
+{
+  "ticker": "PETR4",
+  "side": "Sell",
+  "quantity": 0
+}
+
+### Listar ordens
+GET {{InvestFlow_HostAddress}}/orders

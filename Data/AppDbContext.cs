@@ -8,6 +8,7 @@ public class AppDbContext : DbContext
     public AppDbContext(DbContextOptions<AppDbContext> options) : base(options) { }
 
     public DbSet<Asset> Assets => Set<Asset>();
+    public DbSet<Order> Orders => Set<Order>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -25,6 +26,20 @@ public class AppDbContext : DbContext
                 new Asset { Id = 3, Ticker = "PETR4", Name = "Petrobras PN", Type = "Stock", Price = 37.20m },
                 new Asset { Id = 4, Ticker = "ITSA4", Name = "Itaúsa PN", Type = "Stock", Price = 10.95m }
             );
+        });
+
+        modelBuilder.Entity<Order>(entity =>
+        {
+            entity.Property(o => o.Ticker).HasMaxLength(10);
+            entity.Property(o => o.Price).HasPrecision(18, 2);
+
+            // Salva o enum como texto ("Buy", "Pending") em vez de número (0, 1):
+            // fica legível no banco e não quebra se a ordem do enum mudar
+            entity.Property(o => o.Side).HasConversion<string>().HasMaxLength(10);
+            entity.Property(o => o.Status).HasConversion<string>().HasMaxLength(20);
+
+            entity.Ignore(o => o.Total);         // propriedade calculada, sem coluna
+            entity.HasIndex(o => o.Status);      // o Worker vai buscar ordens por status
         });
     }
 }
