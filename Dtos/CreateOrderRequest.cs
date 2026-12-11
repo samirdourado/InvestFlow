@@ -1,5 +1,5 @@
 using System.ComponentModel.DataAnnotations;
-using investflow.Models;
+using investFlow.Models;
 using InvestFlow.Models;
 
 namespace InvestFlow.Dtos;

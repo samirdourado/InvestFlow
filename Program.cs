@@ -2,6 +2,7 @@ using System.Text.Json.Serialization;
 using InvestFlow.Data;
 using InvestFlow.Services;
 using Microsoft.EntityFrameworkCore;
+using InvestFlow.Messaging;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -19,6 +20,12 @@ builder.Services.AddDbContext<AppDbContext>(options =>
 
 builder.Services.AddScoped<IAssetService, AssetService>();
 builder.Services.AddScoped<IOrderService, OrderService>();
+
+// Options Pattern: liga a seção "RabbitMq" da configuração à classe RabbitMqSettings
+builder.Services.Configure<RabbitMqSettings>(builder.Configuration.GetSection("RabbitMq"));
+
+// Singleton: uma única conexão com o RabbitMQ para a aplicação inteira
+builder.Services.AddSingleton<IMessagePublisher, RabbitMqPublisher>();
 
 var app = builder.Build();
 

@@ -1,4 +1,4 @@
-using investflow.Models;
+using investFlow.Models;
 
 namespace InvestFlow.Models;
 

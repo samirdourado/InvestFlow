@@ -1,21 +1,35 @@
 using InvestFlow.Data;
 using InvestFlow.Dtos;
+using InvestFlow.Messaging;
 using InvestFlow.Models;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Options;
 
 namespace InvestFlow.Services;
 
 public class OrderService : IOrderService
 {
     private readonly AppDbContext _context;
+    private readonly IMessagePublisher _publisher;
+    private readonly RabbitMqSettings _rabbitSettings;
+    private readonly ILogger<OrderService> _logger;
 
-    public OrderService(AppDbContext context) => _context = context;
+    public OrderService(
+        AppDbContext context,
+        IMessagePublisher publisher,
+        IOptions<RabbitMqSettings> rabbitOptions,
+        ILogger<OrderService> logger)
+    {
+        _context = context;
+        _publisher = publisher;
+        _rabbitSettings = rabbitOptions.Value;
+        _logger = logger;
+    }
 
     public async Task<Order?> CreateAsync(CreateOrderRequest request)
     {
         var ticker = request.Ticker.Trim().ToUpperInvariant();
 
-        // A ordem só pode ser criada para um ativo que existe
         var asset = await _context.Assets
             .AsNoTracking()
             .FirstOrDefaultAsync(a => a.Ticker == ticker);
@@ -24,19 +38,32 @@ public class OrderService : IOrderService
 
         var order = new Order
         {
-            Id = Guid.CreateVersion7(),     // Guid ordenado por tempo (.NET 9+), melhor para índices
+            Id = Guid.CreateVersion7(),
             Ticker = asset.Ticker,
-            Side = request.Side!.Value,     // "!" = "garanto que não é null" (o [Required] já validou)
+            Side = request.Side!.Value,
             Quantity = request.Quantity,
-            Price = asset.Price,            // o preço vem do servidor, nunca do cliente
+            Price = asset.Price,
             Status = OrderStatus.Pending,
-            CreatedAt = DateTime.UtcNow     // sempre UTC no banco
+            CreatedAt = DateTime.UtcNow
         };
 
         _context.Orders.Add(order);
-        await _context.SaveChangesAsync();   // aqui o INSERT acontece
+        await _context.SaveChangesAsync();
 
-        // Parte 2B: publicar a mensagem OrderCreated aqui
+        var message = new OrderCreatedMessage(
+            order.Id, order.Ticker, order.Side, order.Quantity, order.Price, order.CreatedAt);
+
+        try
+        {
+            await _publisher.PublishAsync(_rabbitSettings.OrdersQueue, message);
+            _logger.LogInformation("Ordem {OrderId} publicada na fila {Queue}", order.Id, _rabbitSettings.OrdersQueue);
+        }
+        catch (Exception ex)
+        {
+            // A ordem já está salva. Se o RabbitMQ falhar, ela fica Pending e não se perde.
+            // (Em produção isso se resolve com o Outbox Pattern; veja abaixo.)
+            _logger.LogError(ex, "Falha ao publicar a ordem {OrderId}", order.Id);
+        }
 
         return order;
     }
