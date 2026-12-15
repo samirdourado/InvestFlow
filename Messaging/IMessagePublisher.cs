@@ -4,5 +4,5 @@ namespace InvestFlow.Messaging;
 // Daria para trocar por Azure Service Bus ou AWS SQS sem mexer no OrderService.
 public interface IMessagePublisher
 {
-    Task PublishAsync<T>(string queue, T message, CancellationToken cancellationToken = default);
+    Task PublishAsync<T>(string exchange, string routingKey, T message, CancellationToken cancellationToken = default);
 }
