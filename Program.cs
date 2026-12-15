@@ -27,6 +27,9 @@ builder.Services.Configure<RabbitMqSettings>(builder.Configuration.GetSection("R
 // Singleton: uma única conexão com o RabbitMQ para a aplicação inteira
 builder.Services.AddSingleton<IMessagePublisher, RabbitMqPublisher>();
 
+// Sobe o consumidor junto com a aplicação
+builder.Services.AddHostedService<OrderCreatedConsumer>();
+
 var app = builder.Build();
 
 // ===== Pipeline HTTP =====
