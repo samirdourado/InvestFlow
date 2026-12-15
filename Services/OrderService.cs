@@ -3,7 +3,6 @@ using InvestFlow.Dtos;
 using InvestFlow.Messaging;
 using InvestFlow.Models;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.Options;
 
 namespace InvestFlow.Services;
 
@@ -11,18 +10,12 @@ public class OrderService : IOrderService
 {
     private readonly AppDbContext _context;
     private readonly IMessagePublisher _publisher;
-    private readonly RabbitMqSettings _rabbitSettings;
     private readonly ILogger<OrderService> _logger;
 
-    public OrderService(
-        AppDbContext context,
-        IMessagePublisher publisher,
-        IOptions<RabbitMqSettings> rabbitOptions,
-        ILogger<OrderService> logger)
+    public OrderService(AppDbContext context, IMessagePublisher publisher, ILogger<OrderService> logger)
     {
         _context = context;
         _publisher = publisher;
-        _rabbitSettings = rabbitOptions.Value;
         _logger = logger;
     }
 
@@ -55,13 +48,11 @@ public class OrderService : IOrderService
 
         try
         {
-            await _publisher.PublishAsync(_rabbitSettings.OrdersQueue, message);
-            _logger.LogInformation("Ordem {OrderId} publicada na fila {Queue}", order.Id, _rabbitSettings.OrdersQueue);
+            await _publisher.PublishAsync(Topology.Exchange, Topology.OrderCreated, message);
+            _logger.LogInformation("Evento {RoutingKey} publicado para a ordem {OrderId}", Topology.OrderCreated, order.Id);
         }
         catch (Exception ex)
         {
-            // A ordem já está salva. Se o RabbitMQ falhar, ela fica Pending e não se perde.
-            // (Em produção isso se resolve com o Outbox Pattern; veja abaixo.)
             _logger.LogError(ex, "Falha ao publicar a ordem {OrderId}", order.Id);
         }
 

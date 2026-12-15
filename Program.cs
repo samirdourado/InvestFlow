@@ -28,7 +28,8 @@ builder.Services.Configure<RabbitMqSettings>(builder.Configuration.GetSection("R
 builder.Services.AddSingleton<IMessagePublisher, RabbitMqPublisher>();
 
 // Sobe o consumidor junto com a aplicação
-builder.Services.AddHostedService<OrderCreatedConsumer>();
+builder.Services.AddHostedService<OrderExecutionConsumer>();
+builder.Services.AddHostedService<OrderNotificationConsumer>();
 
 var app = builder.Build();
 
