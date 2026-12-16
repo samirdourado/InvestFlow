@@ -1,4 +1,4 @@
-using investFlow.Models;
+using InvestFlow.Models;
 
 namespace InvestFlow.Messaging;
 
