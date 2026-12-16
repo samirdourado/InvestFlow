@@ -1,4 +1,4 @@
-namespace investFlow.Models;
+namespace InvestFlow.Models;
 
 public enum OrderSide
 {

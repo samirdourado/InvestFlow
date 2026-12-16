@@ -1,4 +1,5 @@
 using System.Text.Json;
+using InvestFlow.Models;
 using Microsoft.Extensions.Options;
 
 namespace InvestFlow.Messaging;
@@ -34,5 +35,5 @@ public sealed class OrderNotificationConsumer : RabbitMqConsumerBase
         return Task.CompletedTask;
     }
 
-    private record OrderEventSummary(Guid OrderId, string Ticker, string Side, int Quantity);
+    private record OrderEventSummary(Guid OrderId, OrderSide Ticker, string Side, int Quantity);
 }
